@@ -14,8 +14,10 @@ Versions follow `<year>.<month>.<increment>` (e.g. `2026.10.2`), without zero-pa
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt ruff
 ruff check . && ruff format --check .
-pytest
+python -m pytest
 ```
+
+Each test run writes a JUnit XML log with all tests to `.test-logs/`.
 
 ## Testing a development version in Home Assistant
 
