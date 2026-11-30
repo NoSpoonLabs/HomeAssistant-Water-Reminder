@@ -244,6 +244,7 @@ cython_debug/
 # Custom
 *.pyc
 .ruff_cache/
+.test-logs/
 
 # Playbook: links and lists path made by Playbook's install.py (machine-specific)
 .playbook/local.json
