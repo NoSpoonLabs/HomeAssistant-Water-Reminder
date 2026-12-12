@@ -3,6 +3,9 @@ name: Validate
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
+  # On purpose: the repository is public, so main is checked again after every merge.
+  push:
+    branches: [main]
   schedule:
     # Daily on main: catches breakage from new Home Assistant / HACS requirements.
     - cron: "23 4 * * *"
@@ -13,7 +16,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:

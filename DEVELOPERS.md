@@ -62,8 +62,8 @@ One-time setup (repository settings, not in the code, so a pull request cannot c
 ## CI
 
 Three workflows in `.github/workflows/`, each on every push to a pull request that is ready for
-review; a draft pull request starts no job. None runs on a push to `main`: the pull request was
-checked, and the daily runs catch what breaks afterwards.
+review; a draft pull request starts no job. `validate.yaml` and `tests.yaml` also run on every
+push to `main`, on purpose: the repository is public, and `main` must not break unnoticed.
 
 - `pr-checks.yml`: the shared checks of `NoSpoonLabs/.github` in one job (gitleaks, absolute local
   paths, Playbook status).
