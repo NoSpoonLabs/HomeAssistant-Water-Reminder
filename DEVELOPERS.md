@@ -61,10 +61,12 @@ One-time setup (repository settings, not in the code, so a pull request cannot c
 
 ## CI
 
-Three workflows in `.github/workflows/`, each on every push to a pull request and on
-pushes to `main`:
+Three workflows in `.github/workflows/`, each on every push to a pull request that is ready for
+review; a draft pull request starts no job. None runs on a push to `main`: the pull request was
+checked, and the daily runs catch what breaks afterwards.
 
-- `secret-scan.yaml`: gitleaks and absolute local paths on the new commits.
+- `pr-checks.yml`: the shared checks of `NoSpoonLabs/.github` in one job (gitleaks, absolute local
+  paths, Playbook status).
 - `validate.yaml`: Marketplace validation + hassfest; also daily on `main` (04:23 UTC).
 - `tests.yaml`: ruff + pytest; also daily on `main` (04:37 UTC).
 
