@@ -232,6 +232,34 @@ async def test_interval_restarts_at_midnight(hass: HomeAssistant, entry, freezer
     assert dt_util.as_local(reminder._next_slot(after)).strftime("%d %H:%M") == "17 00:45"
 
 
+async def test_repeated_hour_sends_no_burst(hass: HomeAssistant, sent, freezer) -> None:
+    """A start in the repeated hour (clocks go back) waits for the next slot of that hour."""
+    freezer.move_to("2026-11-01T01:10:00-08:00")  # second 01:10; the first one was at -07:00
+    e = MockConfigEntry(domain=DOMAIN, version=2, data={CONF_NOTIFY_SERVICES: [NOTIFY]})
+    e.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(e.entry_id)
+    await hass.async_block_till_done()
+    reminder = e.runtime_data
+    assert reminder.next_push == dt_util.parse_datetime("2026-11-01T01:30:00-08:00")
+    await _advance(hass, freezer, minutes=19)
+    assert sent == []
+    await _advance(hass, freezer, minutes=1, seconds=1)
+    assert len(_pushes(sent)) == 1
+    assert reminder.next_push == dt_util.parse_datetime("2026-11-01T02:00:00-08:00")
+
+
+@pytest.mark.parametrize("day", ["2026-11-01", "2027-03-14"])
+@pytest.mark.parametrize("interval", [5, 30, 45, 240])
+async def test_next_slot_is_always_later(hass: HomeAssistant, entry, day, interval) -> None:
+    """On both clock change days every slot lies in the future, whenever it is computed."""
+    reminder = entry.runtime_data
+    reminder.set_interval(interval)
+    start = dt_util.as_utc(dt_util.parse_datetime(f"{day}T00:00:00-08:00"))
+    for minute in range(24 * 60):
+        after = start + timedelta(minutes=minute)
+        assert reminder._next_slot(after) > after, dt_util.as_local(after)
+
+
 async def test_multiple_targets(hass: HomeAssistant, sent, freezer) -> None:
     ipad: list[dict] = []
 
