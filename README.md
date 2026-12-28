@@ -48,7 +48,7 @@ excluded times and texts can be changed later via **Configure** on the integrati
 **Configure** on the integration → *Excluded times*, one field per time. A reminder due at exactly
 that time is skipped every day: with an interval of 30 min and `17:00` excluded, reminders come at
 16:30 and 17:30. `sensor.water_reminder_next_reminder` leaves out the excluded times; *Send test*
-works at any time.
+also works at an excluded time.
 
 ## Focus modes (iOS)
 
