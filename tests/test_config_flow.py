@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -10,6 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.water_reminder.const import (
     CONF_ALARM_ENTITY,
     CONF_CLEAR_AFTER,
+    CONF_EXCLUDED_TIMES,
     CONF_NOTIFY_SERVICES,
     CONF_QUIET_ALARM_STATES,
     CONF_TITLE,
@@ -133,3 +135,42 @@ async def test_options_flow(hass: HomeAssistant, entry) -> None:
     assert entry.runtime_data.notify_services == [IPAD, NOTIFY]
     assert entry.runtime_data.quiet_alarm_states == ["armed_night", "armed_home"]
     assert entry.runtime_data.clear_after == 0
+
+
+async def test_excluded_times_in_options(hass: HomeAssistant, entry) -> None:
+    """Times are sorted and de-duplicated, applied at once, and can be cleared."""
+    for times, stored in (
+        (["23:30", "18:30", "", "17:00", "17:00"], ["17:00", "18:30", "23:30"]),
+        ([], []),
+    ):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_NOTIFY_SERVICES: [NOTIFY], CONF_EXCLUDED_TIMES: times}
+        )
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+        assert entry.runtime_data.excluded_times == stored
+
+
+async def test_excluded_times_omitted_clears(hass: HomeAssistant, entry) -> None:
+    """A form without the field clears stored times instead of restoring them."""
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.data, CONF_EXCLUDED_TIMES: ["17:00"]}
+    )
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_NOTIFY_SERVICES: [NOTIFY]}
+    )
+    await hass.async_block_till_done()
+    assert entry.runtime_data.excluded_times == []
+
+
+@pytest.mark.parametrize("value", ["24:00", "17:60", "1830", "5 pm", "17:00:00"])
+async def test_invalid_excluded_time(hass: HomeAssistant, sent, value: str) -> None:
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NOTIFY_SERVICES: [NOTIFY], CONF_EXCLUDED_TIMES: ["17:00", value]}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_EXCLUDED_TIMES: "invalid_time"}

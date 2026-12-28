@@ -8,6 +8,7 @@
           "alarm_entity": "Alarmanlage",
           "quiet_alarm_states": "Still bei Alarmzustand",
           "clear_after": "Meldung entfernen nach",
+          "excluded_times": "Ausgeschlossene Uhrzeiten",
           "title": "Titel",
           "message": "Nachricht"
         },
@@ -15,6 +16,7 @@
           "notify_services": "Ein oder mehrere Geräte mit der Home Assistant Companion App.",
           "alarm_entity": "Optional. Keine Erinnerung in den unten gewählten Zuständen.",
           "clear_after": "0 = Meldung bleibt stehen.",
+          "excluded_times": "Keine Erinnerung genau zu diesen Uhrzeiten, z. B. 17:00 oder 18:30.",
           "title": "Leer = Standard: {default_title}",
           "message": "Leer = Standard: {default_message}"
         }
@@ -23,7 +25,8 @@
     "error": {
       "unknown_service": "Dienst nicht gefunden.",
       "not_mobile_app": "Nur notify.mobile_app_*-Dienste (Home Assistant Companion App) werden unterstützt.",
-      "no_service": "Mindestens ein Benachrichtigungsziel wählen."
+      "no_service": "Mindestens ein Benachrichtigungsziel wählen.",
+      "invalid_time": "Uhrzeiten im 24-Stunden-Format eingeben, z. B. 18:30."
     },
     "abort": {
       "already_configured": "Für diese Ziele gibt es bereits eine Erinnerung."
@@ -37,6 +40,7 @@
           "alarm_entity": "Alarmanlage",
           "quiet_alarm_states": "Still bei Alarmzustand",
           "clear_after": "Meldung entfernen nach",
+          "excluded_times": "Ausgeschlossene Uhrzeiten",
           "title": "Titel",
           "message": "Nachricht"
         },
@@ -44,6 +48,7 @@
           "notify_services": "Ein oder mehrere Geräte mit der Home Assistant Companion App.",
           "alarm_entity": "Optional. Keine Erinnerung in den unten gewählten Zuständen.",
           "clear_after": "0 = Meldung bleibt stehen.",
+          "excluded_times": "Keine Erinnerung genau zu diesen Uhrzeiten, z. B. 17:00 oder 18:30.",
           "title": "Leer = Standard: {default_title}",
           "message": "Leer = Standard: {default_message}"
         }
@@ -52,7 +57,8 @@
     "error": {
       "unknown_service": "Dienst nicht gefunden.",
       "not_mobile_app": "Nur notify.mobile_app_*-Dienste (Home Assistant Companion App) werden unterstützt.",
-      "no_service": "Mindestens ein Benachrichtigungsziel wählen."
+      "no_service": "Mindestens ein Benachrichtigungsziel wählen.",
+      "invalid_time": "Uhrzeiten im 24-Stunden-Format eingeben, z. B. 18:30."
     }
   },
   "selector": {

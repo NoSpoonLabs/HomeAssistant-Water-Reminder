@@ -11,6 +11,7 @@ CONF_NOTIFY_SERVICES: Final = "notify_services"
 CONF_ALARM_ENTITY: Final = "alarm_entity"
 CONF_QUIET_ALARM_STATES: Final = "quiet_alarm_states"
 CONF_CLEAR_AFTER: Final = "clear_after"
+CONF_EXCLUDED_TIMES: Final = "excluded_times"  # local times as "HH:MM"
 CONF_TITLE: Final = "title"
 CONF_MESSAGE: Final = "message"
 

@@ -8,6 +8,7 @@
           "alarm_entity": "Alarm panel",
           "quiet_alarm_states": "Quiet at alarm state",
           "clear_after": "Remove notification after",
+          "excluded_times": "Excluded times",
           "title": "Title",
           "message": "Message"
         },
@@ -15,6 +16,7 @@
           "notify_services": "One or more devices with the Home Assistant Companion app.",
           "alarm_entity": "Optional. No reminder in the states selected below.",
           "clear_after": "0 = keep the notification.",
+          "excluded_times": "No reminder at exactly these times, e.g. 17:00 or 18:30.",
           "title": "Empty = default: {default_title}",
           "message": "Empty = default: {default_message}"
         }
@@ -23,7 +25,8 @@
     "error": {
       "unknown_service": "Service not found.",
       "not_mobile_app": "Only notify.mobile_app_* services (Home Assistant Companion app) are supported.",
-      "no_service": "Choose at least one notify target."
+      "no_service": "Choose at least one notify target.",
+      "invalid_time": "Enter times in 24-hour format, e.g. 18:30."
     },
     "abort": {
       "already_configured": "A reminder for these targets already exists."
@@ -37,6 +40,7 @@
           "alarm_entity": "Alarm panel",
           "quiet_alarm_states": "Quiet at alarm state",
           "clear_after": "Remove notification after",
+          "excluded_times": "Excluded times",
           "title": "Title",
           "message": "Message"
         },
@@ -44,6 +48,7 @@
           "notify_services": "One or more devices with the Home Assistant Companion app.",
           "alarm_entity": "Optional. No reminder in the states selected below.",
           "clear_after": "0 = keep the notification.",
+          "excluded_times": "No reminder at exactly these times, e.g. 17:00 or 18:30.",
           "title": "Empty = default: {default_title}",
           "message": "Empty = default: {default_message}"
         }
@@ -52,7 +57,8 @@
     "error": {
       "unknown_service": "Service not found.",
       "not_mobile_app": "Only notify.mobile_app_* services (Home Assistant Companion app) are supported.",
-      "no_service": "Choose at least one notify target."
+      "no_service": "Choose at least one notify target.",
+      "invalid_time": "Enter times in 24-hour format, e.g. 18:30."
     }
   },
   "selector": {
