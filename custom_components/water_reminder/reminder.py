@@ -274,11 +274,14 @@ class WaterReminder:
         With 30 min that is hh:00 and hh:30; intervals that do not divide a day
         restart at midnight, so the last slot of a day can be shorter.
         """
-        midnight = dt_util.start_of_local_day(dt_util.as_local(after))
-        elapsed = dt_util.as_local(after) - midnight
-        slot = midnight + timedelta(minutes=self.interval) * (
-            elapsed // timedelta(minutes=self.interval) + 1
-        )
+        local = dt_util.as_local(after)
+        midnight = dt_util.start_of_local_day(local)
+        interval = timedelta(minutes=self.interval)
+        slot = midnight + interval * ((local - midnight) // interval + 1)
+        # When clocks go back, one hour happens twice and datetime arithmetic always
+        # yields its first pass (fold=0). In the second pass that is in the past, and
+        # a timer in the past fires at once, over and over. So stay in the same pass.
+        slot = slot.replace(fold=local.fold)
         return dt_util.as_utc(min(slot, midnight + timedelta(days=1)))
 
     @callback
