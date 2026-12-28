@@ -21,7 +21,7 @@ from custom_components.water_reminder.const import (
     DOMAIN,
 )
 
-from .conftest import ALARM, NOTIFY
+from .conftest import ALARM, NOTIFY, setup_entry
 
 SWITCH = "switch.water_reminder"
 FOCUS = "switch.water_reminder_quiet_focus"
@@ -280,38 +280,28 @@ async def test_notification_image_served(hass: HomeAssistant, entry, hass_client
 
 async def _setup_excluding(hass: HomeAssistant, times: list[str]) -> MockConfigEntry:
     """Set up a reminder with excluded times."""
-    e = MockConfigEntry(
-        domain=DOMAIN,
-        title="Water Reminder",
-        version=2,
-        data={CONF_NOTIFY_SERVICES: [NOTIFY], CONF_EXCLUDED_TIMES: times},
-    )
-    e.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(e.entry_id)
-    await hass.async_block_till_done()
-    return e
+    return await setup_entry(hass, **{CONF_EXCLUDED_TIMES: times})
 
 
 def _local(value: str):
     """Local (US/Pacific) wall time as UTC."""
-    return dt_util.as_utc(dt_util.parse_datetime(value).replace(tzinfo=dt_util.DEFAULT_TIME_ZONE))
+    return dt_util.as_utc(dt_util.parse_datetime(value))
 
 
 async def test_excluded_times_over_a_day(hass: HomeAssistant, sent, freezer) -> None:
     """Over 24 h exactly the excluded slots are missing, on every day."""
-    await _setup_excluding(hass, ["17:00", "18:30", "23:30"])
-    pushed = []
+    excluded = ["17:00", "18:30", "23:30"]
+    await _setup_excluding(hass, excluded)
+    slots, pushed = [], []
     for _ in range(48):  # 10:30 today until 10:00 tomorrow
         before = len(_pushes(sent))
         await _advance(hass, freezer, minutes=30)
-        if len(_pushes(sent)) > before:
-            pushed.append(dt_util.now().strftime("%H:%M"))
-    assert len(pushed) == 45
-    assert not {"17:00", "18:30", "23:30"} & set(pushed)
-    assert {"16:30", "17:30", "18:00", "19:00", "23:00", "00:00"} <= set(pushed)
+        slots.append(dt_util.now().strftime("%H:%M"))
+        pushed += slots[-1:] * (len(_pushes(sent)) - before)
+    assert pushed == [slot for slot in slots if slot not in excluded]
 
 
-async def test_excluded_time_not_shown_as_next(hass: HomeAssistant, sent, freezer) -> None:
+async def test_excluded_time_not_shown_as_next(hass: HomeAssistant, sent) -> None:
     """The sensor skips an excluded slot, also several in a row and over midnight."""
     e = await _setup_excluding(hass, ["10:30", "11:00", "23:30", "00:00"])
     shown = dt_util.parse_datetime(hass.states.get(NEXT).state)

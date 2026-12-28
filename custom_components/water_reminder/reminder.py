@@ -291,10 +291,10 @@ class WaterReminder:
         """Next slot after `after` that is not an excluded time.
 
         Excluded slots are skipped here, not when the timer fires, so the
-        "next reminder" sensor always shows a push that will really be due.
+        "next reminder" sensor never shows an excluded time.
         Returns None if every slot of the day is excluded.
         """
-        excluded = set(self.excluded_times)
+        excluded = self.excluded_times
         # Slots repeat daily; two days also cover a day with a clock change.
         end = after + timedelta(days=2)
         slot = self._next_slot(after)

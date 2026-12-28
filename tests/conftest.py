@@ -38,17 +38,22 @@ def sent(hass: HomeAssistant) -> list[dict[str, Any]]:
     return calls
 
 
-@pytest.fixture
-async def entry(hass: HomeAssistant, sent: list[dict[str, Any]]) -> MockConfigEntry:
-    """Set up one reminder with an alarm panel."""
-    hass.states.async_set(ALARM, "disarmed")
+async def setup_entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
+    """Set up one reminder for the fake notify service."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="Water Reminder",
         version=2,
-        data={CONF_NOTIFY_SERVICES: [NOTIFY], CONF_ALARM_ENTITY: ALARM},
+        data={CONF_NOTIFY_SERVICES: [NOTIFY], **data},
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+@pytest.fixture
+async def entry(hass: HomeAssistant, sent: list[dict[str, Any]]) -> MockConfigEntry:
+    """Set up one reminder with an alarm panel."""
+    hass.states.async_set(ALARM, "disarmed")
+    return await setup_entry(hass, **{CONF_ALARM_ENTITY: ALARM})
