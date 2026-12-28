@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Final
 
 DOMAIN: Final = "water_reminder"
@@ -14,6 +15,9 @@ CONF_CLEAR_AFTER: Final = "clear_after"
 CONF_EXCLUDED_TIMES: Final = "excluded_times"  # local times as "HH:MM"
 CONF_TITLE: Final = "title"
 CONF_MESSAGE: Final = "message"
+
+# 24-hour "HH:MM", as sent by the time fields in every UI language.
+TIME_PATTERN: Final = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]")
 
 DEFAULT_QUIET_ALARM_STATES: Final = ["armed_night"]
 DEFAULT_CLEAR_AFTER: Final = 60  # seconds, 0 = keep notification

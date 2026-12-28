@@ -241,6 +241,13 @@ class WaterReminder:
         self._changed()
 
     @callback
+    def set_excluded_times(self, times: list[str]) -> None:
+        """Store the times in the options, which reloads the entry and schedules again."""
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self._opts, CONF_EXCLUDED_TIMES: times}
+        )
+
+    @callback
     def pause(self, hours: float | None) -> None:
         """Pause for some hours, or for the rest of today when hours is None."""
         if hours is None:

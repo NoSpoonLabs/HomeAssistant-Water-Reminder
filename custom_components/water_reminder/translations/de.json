@@ -120,6 +120,11 @@
       "resume": {
         "name": "Fortsetzen"
       }
+    },
+    "text": {
+      "excluded_times": {
+        "name": "Ausgeschlossene Uhrzeiten"
+      }
     }
   },
   "exceptions": {
@@ -134,6 +139,9 @@
     },
     "test_quiet_focus": {
       "message": "Nicht gesendet: Ruhe wegen Fokus."
+    },
+    "invalid_time": {
+      "message": "Uhrzeiten im 24-Stunden-Format mit Komma getrennt eingeben, z. B. 17:00, 18:30."
     }
   }
 }

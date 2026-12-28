@@ -120,6 +120,11 @@
       "resume": {
         "name": "Resume"
       }
+    },
+    "text": {
+      "excluded_times": {
+        "name": "Excluded times"
+      }
     }
   },
   "exceptions": {
@@ -134,6 +139,9 @@
     },
     "test_quiet_focus": {
       "message": "Not sent: quiet because of Focus."
+    },
+    "invalid_time": {
+      "message": "Enter times in 24-hour format, separated by commas, e.g. 17:00, 18:30."
     }
   }
 }

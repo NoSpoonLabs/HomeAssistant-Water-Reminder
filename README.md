@@ -40,15 +40,18 @@ excluded times and texts can be changed later via **Configure** on the integrati
 | `sensor.water_reminder_status` | `active`, `paused`, `quiet_alarm`, `quiet_focus`, `off` |
 | `sensor.water_reminder_next_reminder` | Time of the next reminder |
 | `sensor.water_reminder_paused_until` | End of the current pause |
+| `text.water_reminder_excluded_times` | Excluded times, separated by commas |
 | `button.water_reminder_send_test` | Send a reminder now (respects off / pause / quiet) |
 | `button.water_reminder_pause_1_h` / `_3_h` / `_today` / `resume` | Pause / resume |
 
 ## Excluded times
 
-**Configure** on the integration → *Excluded times*, one field per time. A reminder due at exactly
-that time is skipped every day: with an interval of 30 min and `17:00` excluded, reminders come at
-16:30 and 17:30. `sensor.water_reminder_next_reminder` leaves out the excluded times; *Send test*
-also works at an excluded time.
+Two places for the same setting: **Configure** on the integration → *Excluded times*, one field per
+time, or *Excluded times* on the device page, separated by commas.
+
+A reminder due at exactly that time is skipped every day: with an interval of 30 min and `17:00`
+excluded, reminders come at 16:30 and 17:30. `sensor.water_reminder_next_reminder` leaves out the
+excluded times; *Send test* also works at an excluded time.
 
 ## Focus modes (iOS)
 

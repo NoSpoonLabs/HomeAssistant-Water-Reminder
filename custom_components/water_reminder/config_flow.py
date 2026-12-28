@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 import voluptuous as vol
@@ -22,13 +21,11 @@ from .const import (
     DEFAULT_CLEAR_AFTER,
     DEFAULT_QUIET_ALARM_STATES,
     DOMAIN,
+    TIME_PATTERN,
 )
 from .reminder import default_texts
 
 MOBILE_APP_PREFIX = "mobile_app_"
-
-# 24-hour "HH:MM", as sent by the time fields in every UI language.
-TIME_PATTERN = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]")
 
 
 def _notify_services(hass: HomeAssistant) -> list[str]:
