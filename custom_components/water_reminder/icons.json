@@ -52,6 +52,11 @@
       "resume": {
         "default": "mdi:play-circle-outline"
       }
+    },
+    "text": {
+      "excluded_times": {
+        "default": "mdi:clock-remove-outline"
+      }
     }
   }
 }

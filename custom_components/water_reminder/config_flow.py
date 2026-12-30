@@ -13,6 +13,7 @@ from .const import (
     ALARM_STATES,
     CONF_ALARM_ENTITY,
     CONF_CLEAR_AFTER,
+    CONF_EXCLUDED_TIMES,
     CONF_MESSAGE,
     CONF_NOTIFY_SERVICES,
     CONF_QUIET_ALARM_STATES,
@@ -20,6 +21,7 @@ from .const import (
     DEFAULT_CLEAR_AFTER,
     DEFAULT_QUIET_ALARM_STATES,
     DOMAIN,
+    TIME_PATTERN,
 )
 from .reminder import default_texts
 
@@ -65,6 +67,15 @@ def _schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
             min=0, max=900, step=10, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX
         )
     )
+    # A suggested value (not a default), so that removing all times really clears the list.
+    fields[
+        vol.Optional(
+            CONF_EXCLUDED_TIMES,
+            description={"suggested_value": values.get(CONF_EXCLUDED_TIMES, [])},
+        )
+    ] = selector.TextSelector(
+        selector.TextSelectorConfig(type=selector.TextSelectorType.TIME, multiple=True)
+    )
     for key in (CONF_TITLE, CONF_MESSAGE):
         fields[vol.Optional(key, description={"suggested_value": values.get(key)})] = (
             selector.TextSelector()
@@ -81,11 +92,14 @@ def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     data = {k: v for k, v in user_input.items() if v not in (None, "")}
     if CONF_CLEAR_AFTER in data:
         data[CONF_CLEAR_AFTER] = int(data[CONF_CLEAR_AFTER])
+    if CONF_EXCLUDED_TIMES in data:
+        # Fields that were added but left empty are dropped.
+        data[CONF_EXCLUDED_TIMES] = sorted({value for value in data[CONF_EXCLUDED_TIMES] if value})
     return data
 
 
 def _validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]:
-    """Every target must be an existing notify.mobile_app_* service."""
+    """Check the targets (existing notify.mobile_app_* services) and the excluded times."""
     for target in data.get(CONF_NOTIFY_SERVICES, []):
         domain, _, name = target.partition(".")
         if domain != "notify" or not hass.services.has_service(domain, name):
@@ -94,6 +108,8 @@ def _validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]:
             return {CONF_NOTIFY_SERVICES: "not_mobile_app"}
     if not data.get(CONF_NOTIFY_SERVICES):
         return {CONF_NOTIFY_SERVICES: "no_service"}
+    if not all(TIME_PATTERN.fullmatch(value) for value in data.get(CONF_EXCLUDED_TIMES, [])):
+        return {CONF_EXCLUDED_TIMES: "invalid_time"}
     return {}
 
 
@@ -124,7 +140,7 @@ class WaterReminderConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class WaterReminderOptionsFlow(OptionsFlow):
-    """Change targets, alarm, clear delay and texts."""
+    """Change targets, alarm, clear delay, excluded times and texts."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

@@ -25,6 +25,7 @@ from .const import (
     ACTION_PAUSE_TODAY,
     CONF_ALARM_ENTITY,
     CONF_CLEAR_AFTER,
+    CONF_EXCLUDED_TIMES,
     CONF_MESSAGE,
     CONF_NOTIFY_SERVICES,
     CONF_QUIET_ALARM_STATES,
@@ -129,6 +130,11 @@ class WaterReminder:
     @property
     def clear_after(self) -> int:
         return int(self._opts.get(CONF_CLEAR_AFTER, DEFAULT_CLEAR_AFTER))
+
+    @property
+    def excluded_times(self) -> list[str]:
+        """Local times ("HH:MM") at which no reminder is sent."""
+        return self._opts.get(CONF_EXCLUDED_TIMES, [])
 
     # ----- lifecycle ---------------------------------------------------------
 
@@ -235,6 +241,13 @@ class WaterReminder:
         self._changed()
 
     @callback
+    def set_excluded_times(self, times: list[str]) -> None:
+        """Store the times in the options, which reloads the entry and schedules again."""
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self._opts, CONF_EXCLUDED_TIMES: times}
+        )
+
+    @callback
     def pause(self, hours: float | None) -> None:
         """Pause for some hours, or for the rest of today when hours is None."""
         if hours is None:
@@ -284,6 +297,23 @@ class WaterReminder:
         slot = slot.replace(fold=local.fold)
         return dt_util.as_utc(min(slot, midnight + timedelta(days=1)))
 
+    def _next_push(self, after: datetime) -> datetime | None:
+        """Next slot after `after` that is not an excluded time.
+
+        Excluded slots are skipped here, not when the timer fires, so the
+        "next reminder" sensor never shows an excluded time.
+        Returns None if every slot of the day is excluded.
+        """
+        excluded = self.excluded_times
+        # Slots repeat daily; two days also cover a day with a clock change.
+        end = after + timedelta(days=2)
+        slot = self._next_slot(after)
+        while dt_util.as_local(slot).strftime("%H:%M") in excluded:
+            if slot > end:
+                return None
+            slot = self._next_slot(slot)
+        return slot
+
     @callback
     def _schedule(self, after: datetime | None = None) -> None:
         if self._unsub_tick:
@@ -291,7 +321,8 @@ class WaterReminder:
             self._unsub_tick = None
         self.next_push = None
         if self.enabled:
-            self.next_push = self._next_slot(after or dt_util.utcnow())
+            self.next_push = self._next_push(after or dt_util.utcnow())
+        if self.next_push:
             self._unsub_tick = async_track_point_in_utc_time(
                 self.hass, self._handle_tick, self.next_push
             )

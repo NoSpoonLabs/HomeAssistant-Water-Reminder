@@ -15,12 +15,13 @@ from custom_components.water_reminder.const import (
     ACTION_OK,
     ACTION_PAUSE_1H,
     ACTION_PAUSE_TODAY,
+    CONF_EXCLUDED_TIMES,
     CONF_NOTIFY_SERVICE,
     CONF_NOTIFY_SERVICES,
     DOMAIN,
 )
 
-from .conftest import ALARM, NOTIFY
+from .conftest import ALARM, NOTIFY, setup_entry
 
 SWITCH = "switch.water_reminder"
 FOCUS = "switch.water_reminder_quiet_focus"
@@ -303,3 +304,68 @@ async def test_notification_image_served(hass: HomeAssistant, entry, hass_client
     resp = await client.get("/water_reminder/notification.png")
     assert resp.status == 200
     assert (await resp.read()).startswith(b"\x89PNG")
+
+
+async def _setup_excluding(hass: HomeAssistant, times: list[str]) -> MockConfigEntry:
+    """Set up a reminder with excluded times."""
+    return await setup_entry(hass, **{CONF_EXCLUDED_TIMES: times})
+
+
+def _local(value: str):
+    """Local (US/Pacific) wall time as UTC."""
+    return dt_util.as_utc(dt_util.parse_datetime(value))
+
+
+async def test_excluded_times_over_a_day(hass: HomeAssistant, sent, freezer) -> None:
+    """Over 24 h exactly the excluded slots are missing, on every day."""
+    excluded = ["17:00", "18:30", "23:30"]
+    await _setup_excluding(hass, excluded)
+    slots, pushed = [], []
+    for _ in range(48):  # 10:30 today until 10:00 tomorrow
+        before = len(_pushes(sent))
+        await _advance(hass, freezer, minutes=30)
+        slots.append(dt_util.now().strftime("%H:%M"))
+        pushed += slots[-1:] * (len(_pushes(sent)) - before)
+    assert pushed == [slot for slot in slots if slot not in excluded]
+
+
+async def test_excluded_time_not_shown_as_next(hass: HomeAssistant, sent) -> None:
+    """The sensor skips an excluded slot, also several in a row and over midnight."""
+    e = await _setup_excluding(hass, ["10:30", "11:00", "23:30", "00:00"])
+    shown = dt_util.parse_datetime(hass.states.get(NEXT).state)
+    assert shown == _local("2026-11-16T11:30:00")
+    assert e.runtime_data._next_push(_local("2026-11-16T23:00:00")) == _local("2026-11-17T00:30:00")
+
+
+async def test_excluded_time_matches_exactly(hass: HomeAssistant, sent) -> None:
+    """A time that is not a regular slot changes nothing."""
+    e = await _setup_excluding(hass, ["10:29", "10:31"])
+    assert e.runtime_data.next_push == _local("2026-11-16T10:30:00")
+
+
+async def test_all_slots_excluded(hass: HomeAssistant, sent, freezer) -> None:
+    """With every slot excluded nothing is scheduled; a shorter interval brings it back."""
+    e = await _setup_excluding(hass, ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"])
+    e.runtime_data.set_interval(240)
+    await hass.async_block_till_done()
+    assert hass.states.get(NEXT).state == "unknown"
+    await _advance(hass, freezer, hours=6)
+    assert sent == []
+    e.runtime_data.set_interval(30)
+    assert e.runtime_data.next_push == _local("2026-11-16T16:30:00")
+
+
+async def test_excluded_time_keeps_test_button(hass: HomeAssistant, sent, freezer) -> None:
+    """Excluded times only affect the schedule, not a reminder requested by hand."""
+    freezer.move_to("2026-11-16T17:00:00-08:00")
+    await _setup_excluding(hass, ["17:00"])
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.water_reminder_send_test"}, blocking=True
+    )
+    assert len(_pushes(sent)) == 1
+
+
+async def test_excluded_time_on_clock_change(hass: HomeAssistant, sent) -> None:
+    """02:00 does not exist on 2027-03-14; the push due then is a 03:00 push."""
+    e = await _setup_excluding(hass, ["03:00"])
+    assert e.runtime_data._next_push(_local("2027-03-14T01:30:00")) == _local("2027-03-14T03:30:00")

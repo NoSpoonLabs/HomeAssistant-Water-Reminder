@@ -14,7 +14,13 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_NOTIFY_SERVICE, CONF_NOTIFY_SERVICES, DOMAIN, NOTIFICATION_IMAGE_URL
 from .reminder import WaterReminder
 
-PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TEXT,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # The integration's own icon doubles as the notification image (no third-party licence).
